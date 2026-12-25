@@ -1,5 +1,5 @@
 const CHANNELS = {
-  "1": "http://ddns.net",
+  "1": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/420.m3u8",
 };
 
 export default async function handler(req, res) {
