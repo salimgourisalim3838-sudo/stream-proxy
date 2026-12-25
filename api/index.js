@@ -1,7 +1,33 @@
 const CHANNELS = {
-  "1": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/420.m3u8",
+  "19780214": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/420.m3u8",
 };
-
+const CHANNELS = {
+  "19780215": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/421.m3u8",
+};
+const CHANNELS = {
+  "19780216": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/423.m3u8",
+};
+const CHANNELS = {
+  "19780217": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/440.m3u8",
+};
+const CHANNELS = {
+  "19780218": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/65390.m3u8",
+};
+ const CHANNELS = {
+  "19780219": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/65391.m3u8",
+};
+const CHANNELS = {
+  "19780220": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/65392.m3u8",
+};
+const CHANNELS = {
+  "19780221": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/65393.m3u8",
+};
+const CHANNELS = {
+  "19780222": "http://foryou1.ddns.net/live/N48488484884095/747477474774095/65394.m3u8",
+};
+const CHANNELS = {
+  "19780223": "http://dana8kone.com:8080/lionelxsumbu/hd20786/275074",
+};
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
