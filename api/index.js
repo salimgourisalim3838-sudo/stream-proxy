@@ -1,75 +1,127 @@
-const CHANNELS = {
-  19780214: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/420.m3u8',
-  19780215: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/421.m3u8',
-  19780216: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/423.m3u8',
-  19780217: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/440.m3u8',
-  19780218: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/65390.m3u8',
-  19780219: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/65391.m3u8',
-  19780220: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/65392.m3u8',
-  19780221: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/65393.m3u8',
-  19780222: 'http://foryou1.ddns.net/live/N48488484884095/747477474774095/65394.m3u8',
-  19780223: 'http://dana8kone.com:8080/lionelxsumbu/hd20786/275074',
-};
-export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "*");
 
-  if (req.method === "OPTIONS") {
+  
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+
+  if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  const { ch, seg } = req.query;
-  let target = "";
+  // 1. قائمة القنوات المخفية (ضع روابطك النظيفة هنا)
+  const channels = {
+    "19780214": "https://geil.to",
+    "19780215": "https://geil.to",
+    "19780216": "https://geil.to"
+    "19780217": "https://geil.to",
+    "19780218": "https://geil.to",
+    "19780219": "https://geil.to"
+    "197802204": "https://geil.to",
+    "19780221": "https://geil.to",
+    "19780222": "https://geil.to" 
+};
 
-  if (ch && CHANNELS[ch]) {
-    target = CHANNELS[ch];
-  } else if (seg) {
-    try {
-      target = Buffer.from(seg, "base64").toString("utf-8");
-    } catch {
-      return res.status(400).send("Invalid segment");
+  // يقبل إما ?id=19780214 أو ?url=... (للمقاطع الفرعية .ts)
+  let targetUrl = req.query.url;
+  if (!targetUrl && req.query.id) {
+    targetUrl = channels[req.query.id];
+    if (!targetUrl) {
+      return res.status(404).send("Error: Channel ID not found.");
     }
-  } else {
-    return res.status(404).send("Channel not found");
   }
 
-  try {
-    const response = await fetch(target, {
-      redirect: "follow",
+  if (!targetUrl) {
+    return res.status(400).send("Error: Missing 'id' or 'url' parameter.");
+  }
+
+  const fetchStream = async (urlToFetch) => {
+    const urlObjReq = new URL(urlToFetch);
+    return await fetch(urlToFetch, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36",
+        'User-Agent': 'VAVOO/2.6',
+        'Referer': `${urlObjReq.protocol}//${urlObjReq.host}/`,
+        'Accept': '*/*'
       },
+      redirect: 'follow'
     });
+  };
 
-    const finalUrl = new URL(response.url);
-    const contentType = response.headers.get("content-type") || "";
+  try {
+    let response = await fetchStream(targetUrl);
 
-    if (finalUrl.pathname.endsWith(".m3u8") || contentType.includes("mpegurl")) {
-      const text = await response.text();
-      const protocol = req.headers["x-forwarded-proto"] || "https";
-      const proxyOrigin = `${protocol}://${req.headers.host}/api`;
-
-      const rewritten = text
-        .split("\n")
-        .map((line) => {
-          const trimmed = line.trim();
-          if (!trimmed || trimmed.startsWith("#")) return line;
-          const fullSegUrl = new URL(trimmed, finalUrl.origin).href;
-          const encodedSeg = Buffer.from(fullSegUrl).toString("base64");
-          return `${proxyOrigin}?seg=${encodeURIComponent(encodedSeg)}`;
-        })
-        .join("\n");
-
-      res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
-      res.setHeader("Cache-Control", "no-cache");
-      return res.status(200).send(rewritten);
+    if (!response.ok) {
+      return res.status(response.status).send(`Error fetching stream: ${response.status}`);
     }
 
-    const arrayBuffer = await response.arrayBuffer();
-    res.setHeader("Content-Type", "video/mp2t");
-    return res.status(200).send(Buffer.from(arrayBuffer));
-  } catch (err) {
-    return res.status(502).send("Proxy Error: " + err.message);
+    let buffer = Buffer.from(await response.arrayBuffer());
+    let textCheck = buffer.toString('utf8').trim();
+
+    // التحقق من النص: إذا كان JSON ويحتوي على حقل "url"، نستخرجه ونطلبه تلقائياً
+    if (textCheck.startsWith('{') && textCheck.includes('"url"')) {
+      try {
+        const jsonData = JSON.parse(textCheck);
+        if (jsonData && jsonData.url) {
+          targetUrl = jsonData.url;
+          response = await fetchStream(targetUrl);
+          if (!response.ok) {
+            return res.status(response.status).send(`Error fetching resolved stream: ${response.status}`);
+          }
+          buffer = Buffer.from(await response.arrayBuffer());
+          textCheck = buffer.toString('utf8').trim();
+        }
+      } catch (e) {
+        return res.status(500).send("JSON Parse Error: " + e.message);
+      }
+    }
+
+    const effectiveUrl = response.url;
+    const contentType = response.headers.get('content-type') || '';
+
+    // إذا كان الملف عبارة عن قائمة تشغيل M3U8، نعيد كتابة روابط مقاطع الفيديو .ts
+    if (
+      textCheck.startsWith('#EXTM3U') ||
+      contentType.includes('mpegurl') ||
+      effectiveUrl.includes('.m3u8')
+    ) {
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+
+      const baseUrl = effectiveUrl.substring(0, effectiveUrl.lastIndexOf('/') + 1);
+      const urlObj = new URL(effectiveUrl);
+      const parsedHost = `${urlObj.protocol}//${urlObj.host}`;
+
+      const protocol = req.headers['x-forwarded-proto'] || 'https';
+      const host = req.headers.host;
+      const proxyBase = `${protocol}://${host}/api/proxy?url=`;
+
+      const resolveUrl = (rel) => {
+        if (/^https?:\/\//i.test(rel)) return rel;
+        if (rel.startsWith('//')) return 'https:' + rel;
+        if (rel.startsWith('/')) return parsedHost + rel;
+        return baseUrl + rel;
+      };
+
+      const lines = textCheck.split('\n');
+      const output = lines.map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || (trimmed.startsWith('#') && !trimmed.includes('URI="'))) {
+          return line;
+        }
+        if (trimmed.startsWith('#') && trimmed.includes('URI="')) {
+          return line.replace(/URI="([^"]+)"/i, (_, uri) => {
+            return `URI="${proxyBase}${encodeURIComponent(resolveUrl(uri))}"`;
+          });
+        }
+        return `${proxyBase}${encodeURIComponent(resolveUrl(trimmed))}`;
+      });
+
+      return res.status(200).send(output.join('\n'));
+    } else {
+      // تمرير مقاطع الفيديو .ts أو أي بيانات ثنائية أخرى مباشرة
+      res.setHeader('Content-Type', contentType || 'video/mp2t');
+      return res.status(200).send(buffer);
+    }
+  } catch (error) {
+    return res.status(502).send("Proxy error: " + error.message);
   }
 }
