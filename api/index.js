@@ -11,15 +11,15 @@ export default async function handler(req, res) {
 
   // 1. قائمة القنوات المخفية (ضع روابطك النظيفة هنا)
   const channels = {
-    "19780214": "https://geil.to",
-    "19780215": "https://geil.to",
-    "19780216": "https://geil.to"
-    "19780217": "https://geil.to",
-    "19780218": "https://geil.to",
-    "19780219": "https://geil.to"
-    "197802204": "https://geil.to",
-    "19780221": "https://geil.to",
-    "19780222": "https://geil.to" 
+    "19780214": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/2155997443",
+    "19780215": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/235859680",
+    "19780216": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/1789195916"
+    "19780217": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/1555669023",
+    "19780218": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/1271051356",
+    "19780219": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/2319769626"
+    "197802204": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/1190060164",
+    "19780221": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/2681139752",
+    "19780222": "https%3A%2F%2Fgeil.to%2Flive%2Fresolve%3Flanguage%3Den%26url%3Dhttps://geil.to/live/play/1399124662" 
 };
 
   // يقبل إما ?id=19780214 أو ?url=... (للمقاطع الفرعية .ts)
